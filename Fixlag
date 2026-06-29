@@ -1,0 +1,140 @@
+-- SuperGrok Anti-Lag Mobile v1.0 for Delta [made by Son]
+print("🚀 SuperGrok Anti-Lag Mobile đang chạy... [made by Son]")
+
+local Players = game:GetService("Players")
+local RunService = game:GetService("RunService")
+local Lighting = game:GetService("Lighting")
+local Workspace = game:GetService("Workspace")
+local LocalPlayer = Players.LocalPlayer
+
+-- Settings tối ưu mobile
+settings().Rendering.QualityLevel = Enum.QualityLevel.Level01  -- Graphics thấp
+settings().Physics.PhysicsEnvironmentalThrottle = Enum.EnviromentalPhysicsThrottle.Disabled
+settings().Physics.AllowSleep = true
+
+-- Unlock FPS + Performance
+local function unlockFPS()
+    setfpscap(0)  -- 0 = unlimited (Delta hỗ trợ)
+    RunService:Set3dRenderingEnabled(true)
+end
+
+-- Tắt hiệu ứng lag gây
+local function optimizeLighting()
+    Lighting.GlobalShadows = false
+    Lighting.FogEnd = 999999
+    Lighting.Brightness = 1
+    Lighting.ClockTime = 12
+    Lighting.EnvironmentDiffuseScale = 0
+    Lighting.EnvironmentSpecularScale = 0
+    Lighting.ShadowSoftness = 0
+    for _, v in pairs(Lighting:GetDescendants()) do
+        if v:IsA("PostEffect") then v.Enabled = false end
+    end
+end
+
+-- Xóa particles, trails, smoke gây lag
+local function removeLagEffects()
+    for _, obj in pairs(Workspace:GetDescendants()) do
+        if obj:IsA("ParticleEmitter") or obj:IsA("Trail") or obj:IsA("Smoke") or obj:IsA("Fire") or obj:IsA("Sparkles") then
+            obj.Enabled = false
+            obj:Destroy()
+        elseif obj:IsA("BasePart") and obj.Transparency < 1 then
+            if obj.Material == Enum.Material.Neon or obj.Material == Enum.Material.Glass then
+                obj.Material = Enum.Material.SmoothPlastic
+            end
+        end
+    end
+end
+
+-- Tối ưu character & camera
+local function optimizeCharacter(char)
+    if not char then return end
+    for _, v in pairs(char:GetDescendants()) do
+        if v:IsA("BasePart") then
+            v.Anchored = false
+            v.CanCollide = true
+        elseif v:IsA("Accessory") or v:IsA("Clothing") then
+            -- Giữ nhưng giảm load
+        end
+    end
+end
+
+-- Main anti-lag loop
+local connection
+local function startAntiLag()
+    unlockFPS()
+    optimizeLighting()
+    removeLagEffects()
+    
+    -- Tự động clean định kỳ
+    connection = RunService.Heartbeat:Connect(function()
+        pcall(function()
+            removeLagEffects()
+            if LocalPlayer.Character then
+                optimizeCharacter(LocalPlayer.Character)
+            end
+            -- Giảm draw distance nhẹ
+            if Workspace:FindFirstChild("Terrain") then
+                Workspace.Terrain.WaterWaveSize = 0
+                Workspace.Terrain.WaterReflectance = 0
+            end
+        end)
+    end)
+    
+    LocalPlayer.CharacterAdded:Connect(optimizeCharacter)
+end
+
+-- GUI Menu đơn giản cho mobile (dễ chạm)
+local ScreenGui = Instance.new("ScreenGui")
+ScreenGui.Name = "AntiLagMenu"
+ScreenGui.ResetOnSpawn = false
+ScreenGui.Parent = LocalPlayer:WaitForChild("PlayerGui")
+
+local Frame = Instance.new("Frame")
+Frame.Size = UDim2.new(0, 220, 0, 180)
+Frame.Position = UDim2.new(0, 10, 0, 10)
+Frame.BackgroundColor3 = Color3.fromRGB(20, 20, 30)
+Frame.BorderSizePixel = 2
+Frame.Parent = ScreenGui
+
+local Title = Instance.new("TextLabel")
+Title.Size = UDim2.new(1, 0, 0, 40)
+Title.BackgroundColor3 = Color3.fromRGB(0, 120, 255)
+Title.Text = "SuperGrok Anti-Lag Mobile"
+Title.TextColor3 = Color3.new(1,1,1)
+Title.TextScaled = true
+Title.Parent = Frame
+
+local BtnStart = Instance.new("TextButton")
+BtnStart.Size = UDim2.new(0.9, 0, 0, 40)
+BtnStart.Position = UDim2.new(0.05, 0, 0, 50)
+BtnStart.BackgroundColor3 = Color3.fromRGB(0, 180, 0)
+BtnStart.Text = "BẬT ANTI-LAG"
+BtnStart.TextColor3 = Color3.new(1,1,1)
+BtnStart.TextScaled = true
+BtnStart.Parent = Frame
+
+local BtnStop = Instance.new("TextButton")
+BtnStop.Size = UDim2.new(0.9, 0, 0, 40)
+BtnStop.Position = UDim2.new(0.05, 0, 0, 100)
+BtnStop.BackgroundColor3 = Color3.fromRGB(180, 0, 0)
+BtnStop.Text = "TẮT"
+BtnStop.TextColor3 = Color3.new(1,1,1)
+BtnStop.TextScaled = true
+BtnStop.Parent = Frame
+
+BtnStart.MouseButton1Click:Connect(function()
+    startAntiLag()
+    print("✅ Anti-Lag Mobile ACTIVATED! [made by Son]")
+end)
+
+BtnStop.MouseButton1Click:Connect(function()
+    if connection then connection:Disconnect() end
+    print("⛔ Anti-Lag đã tắt. [made by Son]")
+end)
+
+-- Auto start nhẹ
+task.wait(2)
+startAntiLag()
+
+print("✅ Script Fix Lag Mobile Delta đã load xong! [made by Son]")
